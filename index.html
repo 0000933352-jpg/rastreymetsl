@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIVIP TSEA - Sistema Integrado de Videomonitoramento e Controle Industrial</title>
+    <!-- Google Fonts para Design Industrial e Metrológico -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="industrial-theme">
+    <!-- Topbar / Cabeçalho Global do Sistema -->
+    <header class="system-header">
+        <div class="header-brand">
+            <div class="logo-symbol">
+                <span class="laser-scanner"></span>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 12h20M12 2v20M5 5l14 14M5 19L19 5"/>
+                    <circle cx="12" cy="12" r="9"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <h1>SIVIP <span class="tag-version">TSEA ENERGIA</span></h1>
+                <p class="subtitle">CALDEIRARIA DE GRANDE PORTE — RASTREABILIDADE & VIDEOMONITORAMENTO 4.0</p>
+            </div>
+        </div>
+
+        <!-- Equipe do TCC & Instrutor no Cabeçalho -->
+        <div class="team-credits-header">
+            <div class="team-pill" title="Equipe do Projeto TCC">
+                <span class="team-label">EQUIPE:</span>
+                <span class="team-members">Thalita • Priscila • Jacira • Jhonata • Juliano</span>
+                <span class="team-pipe">|</span>
+                <span class="team-inst">Instrutor: Prof. Anderson Batista</span>
+            </div>
+        </div>
+
+        <!-- Status da Linha & Relógio em Tempo Real -->
+        <div class="header-status-panel">
+            <div class="status-indicator-box">
+                <span class="status-dot pulsating"></span>
+                <span class="status-label">LINHA:</span>
+                <span class="status-value highlight-green" id="globalLineStatus">3 SETORES ONLINE</span>
+            </div>
+            <div class="clock-display" id="systemClock">
+                --:--:--
+            </div>
+            <button class="sound-toggle-btn" id="soundToggleBtn" title="Ativar/Desativar Efeitos Sonoros Industriais">
+                🔊 Áudio
+            </button>
+        </div>
+    </header>
+
+    <!-- Navegação Principal do Sistema por Módulos -->
+    <nav class="module-navigation">
+        <button class="nav-tab active" data-target="module-ihm" id="btnNavIHM">
+            <span class="nav-icon">📱</span>
+            <span class="nav-text">IHM TABLET DO OPERADOR</span>
+            <span class="nav-badge" id="ihmActiveSectorBadge">Setor 1</span>
+        </button>
+        <button class="nav-tab" data-target="module-vision" id="btnNavVision">
+            <span class="nav-icon">📹</span>
+            <span class="nav-text">VIDEOMONITORAMENTO (3 CÂMERAS)</span>
+            <span class="nav-badge pulse" id="cameraActiveBadge">3 Câmeras IA</span>
+        </button>
+        <button class="nav-tab" data-target="module-supervisor" id="btnNavSupervisor">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">MONITORES DA FÁBRICA & SUPERVISÃO</span>
+        </button>
+        <button class="nav-tab" data-target="module-management" id="btnNavManagement">
+            <span class="nav-icon">🔒</span>
+            <span class="nav-text">PORTAL DE GESTÃO (RESTRITO)</span>
+        </button>
+        <button class="nav-tab" data-target="module-training" id="btnNavTraining">
+            <span class="nav-icon">🎓</span>
+            <span class="nav-text">CENTRAL DE TREINAMENTO</span>
+        </button>
+        <button class="nav-tab" data-target="module-audit" id="btnNavAudit">
+            <span class="nav-icon">📑</span>
+            <span class="nav-text">HISTÓRICO & RASTREABILIDADE</span>
+        </button>
+    </nav>
+
+    <!-- Conteúdo Principal Dinâmico -->
+    <main class="main-container">
+
+        <!-- ======================================================== -->
+        <!-- MÓDULO 1: IHM TABLET DO OPERADOR (INTERFACES HOMEM-MÁQUINA POR SETOR) -->
+        <!-- ======================================================== -->
+        <section id="module-ihm" class="content-module active">
+            <div class="module-title-bar">
+                <div class="title-with-actions">
+                    <h2>IHM TÁTIL DE CAMPO (TABLET) — POSTO DE TRABALHO</h2>
+                    <span class="module-hint">"Em cada setor será necessário um painel de IHM onde o operador irá colocar suas informações para iniciar o processo de trabalho."</span>
+                </div>
+                <!-- Seletor de Setor da IHM -->
+                <div class="sector-switcher">
+                    <span class="label">Selecionar Tablet / Estação da Caldeiraria:</span>
+                    <div class="sector-tabs">
+                        <button class="sector-btn active" data-sector="1" id="ihmTabSector1">
+                            <strong>SETOR 1</strong> Corte & Calandragem (CAM-01)
+                        </button>
+                        <button class="sector-btn" data-sector="2" id="ihmTabSector2">
+                            <strong>SETOR 2</strong> Conformação & Solda/Furação (CAM-02)
+                        </button>
+                        <button class="sector-btn" data-sector="3" id="ihmTabSector3">
+                            <strong>SETOR 3</strong> Acabamento & Controle de Qualidade (CAM-03)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ihm-grid">
+                <!-- Painel Esquerdo: Registro do Operador & Peça -->
+                <div class="ihm-panel registration-panel">
+                    <div class="panel-header">
+                        <h3>1. CREDENCIAMENTO DO OPERADOR & CARTÃO DE SETUP</h3>
+                        <span class="badge-lock" id="ihmLockBadge">🔒 MÁQUINA TRAVADA</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="alert-box info-alert" id="ihmNotice">
+                            ℹ️ Poka-Yoke Ativo: Cada operador só conseguirá trabalhar na peça específica depois que fizer o seu registro completo no tablet.
+                        </div>
+
+                        <form id="ihmOperatorForm" class="industrial-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="opMatricula">Matrícula do Colaborador *</label>
+                                    <div class="input-with-action">
+                                        <input type="text" id="opMatricula" placeholder="Ex: OP-2041" required autocomplete="off">
+                                        <button type="button" class="btn-fast-fill" id="btnQuickFillOp" title="Simular Leitor de Crachá RFID / Tablet">⚡ Crachá RFID</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="opNome">Nome Completo do Operador *</label>
+                                    <input type="text" id="opNome" placeholder="Ex: Carlos Eduardo Silva" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="opTurno">Turno Operacional (TSEA)</label>
+                                    <select id="opTurno">
+                                        <option value="1º Turno (06h - 14h)">1º Turno (06:00 - 14:00)</option>
+                                        <option value="2º Turno (14h - 22h)">2º Turno (14:00 - 22:00)</option>
+                                        <option value="3º Turno (22h - 06h)">3º Turno (22:00 - 06:00)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="opTipoPeca">Peça Metálica de Caldeiraria *</label>
+                                    <select id="opTipoPeca" required>
+                                        <option value="Flange Hidráulica de Transformador Ø120mm">Flange Hidráulica de Transformador Ø120mm (Ref: TSEA-FL120)</option>
+                                        <option value="Eixo de Transmissão de Chapa Calandrada Ø45mm">Eixo Cônico Calandrado Ø45mm (Ref: TSEA-EC45)</option>
+                                        <option value="Barramento Metálico Condutor Ø80mm">Barramento Metálico Condutor Ø80mm (Ref: TSEA-BM80)</option>
+                                        <option value="Pino Guia de Caldeiraria Pesada Ø18mm">Pino Guia de Caldeiraria Pesada Ø18mm (Ref: TSEA-PG18)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="opLote">Número do Lote (Cartão de Setup) *</label>
+                                    <input type="text" id="opLote" placeholder="Ex: LOT-TSEA-2026-B4" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="opSerial">Número de Série Único da Peça *</label>
+                                    <div class="input-with-action">
+                                        <input type="text" id="opSerial" placeholder="Ex: SN-884920" required>
+                                        <button type="button" class="btn-fast-fill" id="btnQuickGenSerial" title="Gerar Serial de Peça">🔄 Gerar Serial</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="btnRegistrarOperador">
+                                    <span class="icon">✅</span> Validar & Desbloquear Máquina
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="btnCancelarRegistro" style="display:none;">
+                                    Encerrar Turno / Trocar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Painel Direito: Controle da Máquina & Transição de Setor -->
+                <div class="ihm-panel process-execution-panel disabled" id="panelProcessExecution">
+                    <div class="panel-header">
+                        <h3>2. CONTROLE DO PROCESSO & ACOMPANHAMENTO METROLÓGICO</h3>
+                        <span class="status-badge" id="sectorMachineStatus">AGUARDANDO REGISTRO</span>
+                    </div>
+
+                    <div class="panel-body">
+                        <!-- Card do Operador Ativo -->
+                        <div class="active-operator-summary" id="activeOperatorSummary">
+                            <div class="summary-avatar">👤</div>
+                            <div class="summary-info">
+                                <strong id="summaryOpName">Nenhum operador logado</strong>
+                                <span id="summaryOpMatricula">Matrícula: -- | Lote: -- | Serial: --</span>
+                            </div>
+                            <div class="summary-meta">
+                                <span class="label">Horário de Início do Setor:</span>
+                                <strong class="clock-tag" id="summaryStartTime">--:--:--</strong>
+                            </div>
+                        </div>
+
+                        <!-- Telemetria do Sensor Geométrico da Câmera Vinculada -->
+                        <div class="telemetry-box">
+                            <div class="telemetry-header">
+                                <span class="cam-link-icon">👁️ CÂMERA INTELIGENTE DO SETOR</span>
+                                <span class="telemetry-reading-live" id="sectorCameraFeedback">LEITURA ESTÁVEL</span>
+                            </div>
+                            <div class="telemetry-measurements-grid">
+                                <div class="t-card">
+                                    <span class="t-label">Diâmetro Aferido (Ø)</span>
+                                    <span class="t-value" id="liveSectorDiameter">-- mm</span>
+                                    <span class="t-target" id="targetSectorDiameter">Nominal: 45.00 mm</span>
+                                </div>
+                                <div class="t-card">
+                                    <span class="t-label">Comprimento / Espessura</span>
+                                    <span class="t-value" id="liveSectorLength">-- mm</span>
+                                    <span class="t-target" id="targetSectorLength">Nominal: 150.00 mm</span>
+                                </div>
+                                <div class="t-card">
+                                    <span class="t-label">Tolerância Dimensional</span>
+                                    <span class="t-value highlight-green" id="liveSectorTolerance">± 0.00 mm</span>
+                                    <span class="t-target">Permitido: ± 0.15 mm</span>
+                                </div>
+                                <div class="t-card">
+                                    <span class="t-label">Conformidade IA</span>
+                                    <span class="t-badge badge-success" id="liveSectorConformance">APROVADO</span>
+                                    <span class="t-target">Confiança: 99.2%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cronômetro de Operação -->
+                        <div class="process-timer-card">
+                            <div class="timer-display">
+                                <span class="timer-title">TEMPO DE CICLO DO SETOR (LEAD TIME):</span>
+                                <span class="timer-counter" id="cycleStopwatch">00:00:00</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="cycleProgressBar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ação do Operador -->
+                        <div class="control-actions-row">
+                            <button class="btn btn-action-start" id="btnIniciarProcesso" disabled>
+                                ▶️ Iniciar Processamento da Peça
+                            </button>
+                            <button class="btn btn-action-pause" id="btnPausarProcesso" disabled>
+                                ⏸️ Pausa Operacional
+                            </button>
+                            <button class="btn btn-action-finish" id="btnConcluirProcesso" disabled>
+                                🏁 Concluir e Entregar ao Próximo Setor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini Monitor da Câmera na IHM -->
+            <div class="ihm-camera-preview-strip">
+                <div class="strip-header">
+                    <h4>FEED DIRETO DA CÂMERA INTELIGENTE DESTE SETOR</h4>
+                    <span class="badge-live">● AO VIVO</span>
+                </div>
+                <div class="strip-body">
+                    <canvas id="ihmLocalCanvas" width="640" height="260" class="camera-canvas-small"></canvas>
+                    <div class="strip-details">
+                        <p><strong>Câmera:</strong> <span id="ihmCamName">Câmera Inteligente 01 (Setor 1 - Corte & Calandragem)</span></p>
+                        <p><strong>Visão Computacional:</strong> Segmentação geométrica em tempo real ativa.</p>
+                        <p><strong>Rastreio do Operador:</strong> <span id="ihmCamOpDetect" class="highlight-green">Colaborador Identificado no Posto</span></p>
+                        <div class="quick-cam-toggle">
+                            <button class="btn-micro" id="btnSwitchWebcamIHM">📸 Alternar p/ Câmera/Webcam Real</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- MÓDULO 2: VIDEOMONITORAMENTO INDUSTRIAL (3 CÂMERAS INTELIGENTES) -->
+        <!-- ======================================================== -->
+        <section id="module-vision" class="content-module">
+            <div class="module-title-bar">
+                <div class="title-with-actions">
+                    <h2>VIDEOMONITORAMENTO INDUSTRIAL — VISÃO COMPUTACIONAL DAS 3 CÂMERAS</h2>
+                    <span class="module-hint">"Serão necessárias três câmeras inteligentes onde elas irão captar cada processo para o acompanhamento das peças trabalhadas."</span>
+                </div>
+                <div class="camera-controls-global">
+                    <button class="btn btn-secondary btn-sm" id="btnToggleHudOverlays">
+                        📐 Alternar Retículos & Calibradores
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="btnGlobalWebcamToggle">
+                        📷 Conectar Câmera Real / Webcam
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grade das 3 Câmeras Inteligentes -->
+            <div class="cameras-grid-container">
+                <!-- CÂMERA 1 -->
+                <div class="camera-card" id="camCard1">
+                    <div class="camera-card-header">
+                        <div class="cam-info">
+                            <span class="badge-cam-id">CAM-01</span>
+                            <h3>SETOR 1: CORTE & CALANDRAGEM</h3>
+                        </div>
+                        <div class="cam-badges">
+                            <span class="badge-fps" id="cam1Fps">30.0 FPS</span>
+                            <span class="badge-rec">● REC</span>
+                        </div>
+                    </div>
+                    <div class="camera-viewport">
+                        <canvas id="camCanvas1" width="480" height="320" class="industrial-canvas"></canvas>
+                        <div class="hud-layer" id="hudCam1">
+                            <div class="hud-top-left">
+                                <span>ALVO: <strong id="hud1Target">CHAPA/EIXO Ø45mm</strong></span>
+                                <span>OPERADOR: <strong id="hud1Operator">AGUARDANDO</strong></span>
+                            </div>
+                            <div class="hud-top-right">
+                                <span>DIM: <strong id="hud1Dimensions">Ø 45.02mm | L: 150.1mm</strong></span>
+                                <span>TOL: <strong class="highlight-green">±0.02 mm (OK)</strong></span>
+                            </div>
+                            <div class="hud-bottom-left">
+                                <span class="hud-coords">X: 240.2 | Y: 160.8 | Z: 0.00</span>
+                            </div>
+                            <div class="hud-bottom-right">
+                                <span class="ai-confidence">IA CONF: 99.2%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="camera-card-footer">
+                        <div class="camera-meta-col">
+                            <span class="lbl">Status da Peça:</span>
+                            <span class="val highlight-green" id="cam1PieceStatus">Corte Conforme</span>
+                        </div>
+                        <div class="camera-meta-col">
+                            <span class="lbl">Setor:</span>
+                            <span class="val">1 - Caldeiraria Pesada / Corte</span>
+                        </div>
+                        <div class="camera-meta-col">
+                            <span class="lbl">Desvio Geométrico:</span>
+                            <span class="val" id="cam1Deviation">+0.02 mm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂMERA 2 -->
+                <div class="camera-card" id="camCard2">
+                    <div class="camera-card-header">
+                        <div class="cam-info">
+                            <span class="badge-cam-id">CAM-02</span>
+                            <h3>SETOR 2: CONFORMAÇÃO & SOLDA/FURAÇÃO</h3>
+                        </div>
+                        <div class="cam-badges">
+                            <span class="badge-fps" id="cam2Fps">30.0 FPS</span>
+                            <span class="badge-rec">● REC</span>
+                        </div>
+                    </div>
+                    <div class="camera-viewport">
+                        <canvas id="camCanvas2" width="480" height="320" class="industrial-canvas"></canvas>
+                        <div class="hud-layer" id="hudCam2">
+                            <div class="hud-top-left">
+                                <span>ALVO: <strong id="hud2Target">FLANGE Ø120mm</strong></span>
+                                <span>OPERADOR: <strong id="hud2Operator">AGUARDANDO</strong></span>
+                            </div>
+                            <div class="hud-top-right">
+                                <span>DIM: <strong id="hud2Dimensions">FURO: Ø12.04mm</strong></span>
+                                <span>ANG: <strong class="highlight-green">90.1° (OK)</strong></span>
+                            </div>
+                            <div class="hud-bottom-left">
+                                <span class="hud-coords">X: 180.4 | Y: 210.0 | Z: 45.20</span>
+                            </div>
+                            <div class="hud-bottom-right">
+                                <span class="ai-confidence">IA CONF: 98.4%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="camera-card-footer">
+                        <div class="camera-meta-col">
+                            <span class="lbl">Status da Peça:</span>
+                            <span class="val highlight-green" id="cam2PieceStatus">Furação Precisa</span>
+                        </div>
+                        <div class="camera-meta-col">
+                            <span class="lbl">Setor:</span>
+                            <span class="val">2 - Centro de Furação & Solda</span>
+                        </div>
+                        <div class="camera-meta-col">
+                            <span class="lbl">Desvio Geométrico:</span>
+                            <span class="val" id="cam2Deviation">+0.04 mm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CÂMERA 3 -->
+                <div class="camera-card" id="camCard3">
+                    <div class="camera-card-header">
+                        <div class="cam-info">
+                            <span class="badge-cam-id">CAM-03</span>
+                            <h3>SETOR 3: ACABAMENTO & QUALIDADE FINAL</h3>
+                        </div>
+                        <div class="cam-badges">
+                            <span class="badge-fps" id="cam3Fps">30.0 FPS</span>
+                            <span class="badge-rec">● REC</span>
+                        </div>
+                    </div>
+                    <div class="camera-viewport">
+                        <canvas id="camCanvas3" width="480" height="320" class="industrial-canvas"></canvas>
+                        <div class="hud-layer" id="hudCam3">
+                            <div class="hud-top-left">
+                                <span>INSPEÇÃO: <strong id="hud3Target">QUALIDADE TSEA</strong></span>
+                                <span>OPERADOR: <strong id="hud3Operator">AGUARDANDO</strong></span>
+                            </div>
+                            <div class="hud-top-right">
+                                <span>RUG: <strong id="hud3Dimensions">Ra 0.8 µm</strong></span>
+                                <span>APROVAÇÃO: <strong class="highlight-green">LIBERADA (100%)</strong></span>
+                            </div>
+                            <div class="hud-bottom-left">
+                                <span class="hud-coords">SCAN: 360° COMPLETO</span>
+                            </div>
+                            <div class="hud-bottom-right">
+                                <span class="ai-confidence">IA CONF: 99.8%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="camera-card-footer">
+                        <div class="camera-meta-col">
+                            <span class="lbl">Status da Peça:</span>
+                            <span class="val highlight-green" id="cam3PieceStatus">Aprovada para Expedição</span>
+                        </div>
+                        <div class="camera-meta-col">
+                            <span class="lbl">Setor:</span>
+                            <span class="val">3 - Bancada de Metrologia & Polimento</span>
+                        </div>
+                        <div class="camera-meta-col">
+                            <span class="lbl">Desvio Geométrico:</span>
+                            <span class="val" id="cam3Deviation">±0.00 mm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de Metrologia Óptica das Câmeras -->
+            <div class="vision-metrology-details">
+                <div class="metrology-box">
+                    <h4>📐 ESPECIFICAÇÕES GEOMÉTRICAS CAPTADAS PELAS CÂMERAS INTELIGENTES</h4>
+                    <p class="desc">"As câmeras serão responsáveis por captar cada movimento e especificações de tamanho geométrico que irão identificar sua peça. Cada, milímetro, centímetro e diâmetro serão essenciais para esse monitoramento."</p>
+                    <div class="spec-table-container">
+                        <table class="industrial-table">
+                            <thead>
+                                <tr>
+                                    <th>Câmera</th>
+                                    <th>Setor Vinculado</th>
+                                    <th>Variável Monitorada</th>
+                                    <th>Unidade</th>
+                                    <th>Valor Nominal</th>
+                                    <th>Leitura Atual</th>
+                                    <th>Tolerância Máx</th>
+                                    <th>Status IA</th>
+                                </tr>
+                            </thead>
+                            <tbody id="visionSpecsTableBody">
+                                <!-- Preenchido dinamicamente via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- MÓDULO 3: PAINEL DE SUPERVISÃO & MONITORES DA FÁBRICA -->
+        <!-- ======================================================== -->
+        <section id="module-supervisor" class="content-module">
+            <div class="module-title-bar">
+                <div class="title-with-actions">
+                    <h2>PAINEL DE SUPERVISÃO INDUSTRIAL — MONITORES DA FÁBRICA</h2>
+                    <span class="module-hint">"Será necessário monitores onde ficará visível o processo do operador. Assim o supervisor poderá acompanhar o processo da fábrica e determinar especificações e mudanças em tempo real."</span>
+                </div>
+                <div class="supervisor-quick-actions">
+                    <button class="btn btn-warning btn-sm" id="btnSimularAlerta">⚠️ Simular Desvio Dimensional</button>
+                    <button class="btn btn-secondary btn-sm" id="btnFullscreenDashboard">🖥️ Modo Painel Tela Cheia</button>
+                </div>
+            </div>
+
+            <!-- KPIs de Produtividade da Linha -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon">⚙️</div>
+                    <div class="kpi-content">
+                        <span class="kpi-title">PEÇAS PROCESSADAS HOJE</span>
+                        <span class="kpi-number" id="kpiTotalPieces">43</span>
+                        <span class="kpi-trend positive">↑ 18% vs meta de caldeiraria</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">✅</div>
+                    <div class="kpi-content">
+                        <span class="kpi-title">ÍNDICE DE CONFORMIDADE</span>
+                        <span class="kpi-number" id="kpiQualityRate">98.6%</span>
+                        <span class="kpi-trend positive">0 refugos críticos</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">⏱️</div>
+                    <div class="kpi-content">
+                        <span class="kpi-title">LEAD TIME MÉDIO (CICLO)</span>
+                        <span class="kpi-number" id="kpiAvgCycleTime">01m 05s</span>
+                        <span class="kpi-trend">Otimizado pelo SIVIP</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon">👷</div>
+                    <div class="kpi-content">
+                        <span class="kpi-title">OPERADORES CREDENCIADOS</span>
+                        <span class="kpi-number" id="kpiActiveOperators">3</span>
+                        <span class="kpi-trend">100% dos postos ativos</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visão Panorâmica dos 3 Postos de Trabalho -->
+            <div class="factory-flow-container">
+                <h3 class="section-title">FLUXO CONTÍNUO DE PRODUÇÃO ENTRE OS SETORES (CALDEIRARIA TSEA)</h3>
+                <div class="flow-stages">
+                    <!-- Estágio 1 -->
+                    <div class="stage-card" id="stageCard1">
+                        <div class="stage-header">
+                            <span class="stage-number">01</span>
+                            <h4>SETOR 1: CORTE</h4>
+                            <span class="badge-stage-status" id="stage1Status">STANDBY</span>
+                        </div>
+                        <div class="stage-body">
+                            <p><strong>Operador:</strong> <span id="stage1Op">Aguardando Registro</span></p>
+                            <p><strong>Peça Atual:</strong> <span id="stage1Piece">Fila de Entrada</span></p>
+                            <p><strong>Início:</strong> <span id="stage1Start">--:--:--</span></p>
+                            <p><strong>Câmera:</strong> CAM-01 (Corte & Calandragem)</p>
+                            <div class="stage-progress">
+                                <div class="prog-bar" id="stage1Bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="stage-footer">
+                            <span>Próximo Passo: Transferir p/ Setor 2</span>
+                        </div>
+                    </div>
+
+                    <!-- Conector de Fluxo -->
+                    <div class="flow-arrow">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head">▶</div>
+                        <span class="arrow-label">Entrega com Timestamp</span>
+                    </div>
+
+                    <!-- Estágio 2 -->
+                    <div class="stage-card" id="stageCard2">
+                        <div class="stage-header">
+                            <span class="stage-number">02</span>
+                            <h4>SETOR 2: FURAÇÃO & SOLDA</h4>
+                            <span class="badge-stage-status" id="stage2Status">STANDBY</span>
+                        </div>
+                        <div class="stage-body">
+                            <p><strong>Operador:</strong> <span id="stage2Op">Aguardando Registro</span></p>
+                            <p><strong>Peça Atual:</strong> <span id="stage2Piece">Aguardando entrega S1</span></p>
+                            <p><strong>Início:</strong> <span id="stage2Start">--:--:--</span></p>
+                            <p><strong>Câmera:</strong> CAM-02 (Furação & Ângulos)</p>
+                            <div class="stage-progress">
+                                <div class="prog-bar" id="stage2Bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="stage-footer">
+                            <span>Próximo Passo: Transferir p/ Setor 3</span>
+                        </div>
+                    </div>
+
+                    <!-- Conector de Fluxo -->
+                    <div class="flow-arrow">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head">▶</div>
+                        <span class="arrow-label">Entrega com Timestamp</span>
+                    </div>
+
+                    <!-- Estágio 3 -->
+                    <div class="stage-card" id="stageCard3">
+                        <div class="stage-header">
+                            <span class="stage-number">03</span>
+                            <h4>SETOR 3: QUALIDADE FINAL</h4>
+                            <span class="badge-stage-status" id="stage3Status">STANDBY</span>
+                        </div>
+                        <div class="stage-body">
+                            <p><strong>Operador:</strong> <span id="stage3Op">Aguardando Registro</span></p>
+                            <p><strong>Peça Atual:</strong> <span id="stage3Piece">Pronto p/ receber</span></p>
+                            <p><strong>Início:</strong> <span id="stage3Start">--:--:--</span></p>
+                            <p><strong>Câmera:</strong> CAM-03 (Metrologia 360°)</p>
+                            <div class="stage-progress">
+                                <div class="prog-bar" id="stage3Bar" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="stage-footer">
+                            <span>Próximo Passo: Expedição / Estoque</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feed de Eventos & Alertas do Supervisor em Tempo Real -->
+            <div class="supervisor-alerts-container">
+                <div class="alerts-header">
+                    <h3>LOG DE EVENTOS & AUDITORIA DA SUPERVISÃO EM TEMPO REAL</h3>
+                    <button class="btn-micro" id="btnClearSupervisorLog">Limpar Log</button>
+                </div>
+                <div class="alerts-list" id="supervisorEventsLog">
+                    <!-- Eventos adicionados dinamicamente via JS -->
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- MÓDULO 4: PORTAL DE GESTÃO (ACESSO RESTRITO / SENHA) -->
+        <!-- ======================================================== -->
+        <section id="module-management" class="content-module">
+            <div class="module-title-bar">
+                <div class="title-with-actions">
+                    <h2>PORTAL DE GESTÃO DA FÁBRICA — CONFIGURAÇÕES & TOLERÂNCIAS</h2>
+                    <span class="module-hint">"Somente a gestão poderá modificar esse processo."</span>
+                </div>
+                <div class="auth-status-container">
+                    <span class="auth-tag" id="managementAuthBadge">🔒 NÃO AUTENTICADO</span>
+                </div>
+            </div>
+
+            <!-- Tela de Login da Gestão (Se não autenticado) -->
+            <div class="management-login-container" id="mgmtLoginBox">
+                <div class="login-card">
+                    <div class="card-icon">🔐</div>
+                    <h3>ACESSO RESTRITO À GESTÃO INDUSTRIAL (TSEA)</h3>
+                    <p>Insira a credencial de segurança da administração fabril para alterar especificações geométricas, tolerâncias e operadores.</p>
+                    <form id="mgmtLoginForm">
+                        <div class="form-group">
+                            <label for="mgmtPassword">Chave de Segurança do Gestor</label>
+                            <input type="password" id="mgmtPassword" placeholder="Digite a senha (Padrão: admin123)" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Desbloquear Configurações
+                        </button>
+                        <p class="login-tip">💡 Dica para Banca do TCC: Senha padrão = <strong>admin123</strong></p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Painel Administrativo Desbloqueado -->
+            <div class="management-admin-panel" id="mgmtAdminPanel" style="display: none;">
+                <div class="admin-topbar">
+                    <div class="admin-greeting">
+                        <span>Sessão Ativa: <strong>Engenheiro de Processo / Gestão TSEA</strong></span>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btnMgmtLogout">Encerrar Sessão da Gestão</button>
+                </div>
+
+                <div class="mgmt-grid">
+                    <!-- Configuração de Tolerâncias e Especificações Geométricas -->
+                    <div class="mgmt-card">
+                        <div class="mgmt-card-header">
+                            <h4>📏 PARÂMETROS GEOMÉTRICOS & TOLERÂNCIAS DE PROCESSO</h4>
+                        </div>
+                        <div class="mgmt-card-body">
+                            <p class="desc">Ajuste os valores nominais e tolerâncias que as câmeras inteligentes usam para aprovar ou rejeitar peças.</p>
+                            <form id="mgmtToleranceForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Peça Selecionada</label>
+                                        <select id="mgmtSelectPiece">
+                                            <option value="eixo">Eixo de Chapa Calandrada Ø45mm</option>
+                                            <option value="flange">Flange de Transformador Ø120mm</option>
+                                            <option value="barramento">Barramento Condutor Ø80mm</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Diâmetro Nominal (mm)</label>
+                                        <input type="number" step="0.01" id="mgmtNominalDiameter" value="45.00">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Tolerância Máx Admissível (± mm)</label>
+                                        <input type="number" step="0.01" id="mgmtTolDiameter" value="0.15">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Comprimento Nominal (mm)</label>
+                                        <input type="number" step="0.01" id="mgmtNominalLength" value="150.00">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Tempo Padrão de Ciclo por Setor (segundos)</label>
+                                        <input type="number" id="mgmtStandardTime" value="60">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Ação em Desvio Geométrico</label>
+                                        <select id="mgmtDefectAction">
+                                            <option value="alert_stop">Emitir Alarme e Interromper Máquina</option>
+                                            <option value="alert_only">Apenas Registrar no Log do Supervisor</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">💾 Salvar Novas Especificações</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Gestão de Operadores Credenciados -->
+                    <div class="mgmt-card">
+                        <div class="mgmt-card-header">
+                            <h4>👷 GESTÃO DE OPERADORES & CERTIFICAÇÃO</h4>
+                        </div>
+                        <div class="mgmt-card-body">
+                            <p class="desc">Apenas operadores cadastrados pela gestão e com treinamento concluído podem operar os postos.</p>
+                            <div class="operator-list-box">
+                                <table class="industrial-table mini">
+                                    <thead>
+                                        <tr>
+                                            <th>Matrícula</th>
+                                            <th>Nome</th>
+                                            <th>Treinamento</th>
+                                            <th>Setores Habilitados</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mgmtOperatorsTable">
+                                        <!-- Preenchido via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="btnModalNovoOperador">➕ Cadastrar Novo Colaborador</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- MÓDULO 5: CENTRAL DE TREINAMENTO DOS COLABORADORES -->
+        <!-- ======================================================== -->
+        <section id="module-training" class="content-module">
+            <div class="module-title-bar">
+                <div class="title-with-actions">
+                    <h2>CENTRAL DE TREINAMENTO & CAPACITAÇÃO DOS OPERADORES</h2>
+                    <span class="module-hint">"Será necessário treinamento dos colaboradores, com implementação desse sistema."</span>
+                </div>
+            </div>
+
+            <div class="training-container">
+                <!-- Trilha de Aprendizado -->
+                <div class="training-sidebar">
+                    <h3>TRILHA DE HABILITAÇÃO</h3>
+                    <ul class="training-steps-list">
+                        <li class="t-step active" data-step="1">
+                            <span class="step-num">1</span>
+                            <div class="step-desc">
+                                <strong>Módulo 1: Identificação no Tablet</strong>
+                                <span>Como registrar matrícula, lote e cartão de setup</span>
+                            </div>
+                        </li>
+                        <li class="t-step" data-step="2">
+                            <span class="step-num">2</span>
+                            <div class="step-desc">
+                                <strong>Módulo 2: 3 Câmeras Inteligentes</strong>
+                                <span>Medições geométricas: mm, cm e diâmetros</span>
+                            </div>
+                        </li>
+                        <li class="t-step" data-step="3">
+                            <span class="step-num">3</span>
+                            <div class="step-desc">
+                                <strong>Módulo 3: Transição & Entrega</strong>
+                                <span>Registro de início e conclusão de ciclo com timestamp</span>
+                            </div>
+                        </li>
+                        <li class="t-step" data-step="4">
+                            <span class="step-num">4</span>
+                            <div class="step-desc">
+                                <strong>Avaliação de Certificação</strong>
+                                <span>Teste prático para emissão de Certificado Oficial</span>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Conteúdo Interativo do Treinamento -->
+                <div class="training-content-area" id="trainingContentArea">
+                    <div class="training-lesson active" id="lesson1">
+                        <div class="lesson-header">
+                            <span class="lesson-tag">MÓDULO 1</span>
+                            <h3>COMO UTILIZAR O TABLET E FAZER SEU REGISTRO OBRIGATÓRIO</h3>
+                        </div>
+                        <div class="lesson-body">
+                            <div class="lesson-infographic">
+                                <div class="info-step">
+                                    <span class="num">1</span>
+                                    <strong>Chegada ao Setor</strong>
+                                    <p>Selecione a aba referente ao seu setor de atuação (Setor 1, 2 ou 3) na tela do tablet.</p>
+                                </div>
+                                <div class="info-step">
+                                    <span class="num">2</span>
+                                    <strong>Identificação Poka-Yoke</strong>
+                                    <p>Aproxime o crachá RFID ou digite sua matrícula e nome. A máquina permanecerá travada até essa etapa.</p>
+                                </div>
+                                <div class="info-step">
+                                    <span class="num">3</span>
+                                    <strong>Vincular Peça e Lote</strong>
+                                    <p>Insira o número de série e lote do cartão de setup da peça de caldeiraria.</p>
+                                </div>
+                            </div>
+                            <div class="lesson-callout">
+                                <strong>Regra Inegociável:</strong> Nenhuma peça pode ser iniciada sem o registro prévio no tablet. Isso assegura a rastreabilidade total de cada componente desde a entrada da matéria-prima até a expedição na TSEA.
+                            </div>
+                        </div>
+                        <div class="lesson-footer">
+                            <button class="btn btn-primary" onclick="window.sivipApp.nextTrainingStep(2)">Avançar para Módulo 2 ➔</button>
+                        </div>
+                    </div>
+
+                    <div class="training-lesson" id="lesson2">
+                        <div class="lesson-header">
+                            <span class="lesson-tag">MÓDULO 2</span>
+                            <h3>AS 3 CÂMERAS INTELIGENTES E MEDIÇÃO GEOMÉTRICA EM TEMPO REAL</h3>
+                        </div>
+                        <div class="lesson-body">
+                            <p>As três câmeras industriais instaladas nos postos captam cada movimento e utilizam algoritmos de visão computacional para verificar:</p>
+                            <ul class="bullet-list">
+                                <li><strong>Diâmetro Externo e Furos (Ø):</strong> Verificação milimétrica para encaixes perfeitos de caldeiraria pesada.</li>
+                                <li><strong>Comprimento e Espessura (mm):</strong> Detecção de erros de corte antes da conformação e soldagem.</li>
+                                <li><strong>Posicionamento do Operador:</strong> Garante que o operador está equipado com EPIs e no ângulo correto de segurança.</li>
+                            </ul>
+                            <div class="lesson-callout success">
+                                💡 Se a câmera inteligente detectar desvio superior a ±0.15 mm, uma sinalização sonora e visual âmbar/vermelha acenderá alertando o operador e o supervisor imediatamente.
+                            </div>
+                        </div>
+                        <div class="lesson-footer">
+                            <button class="btn btn-secondary" onclick="window.sivipApp.nextTrainingStep(1)">⬅ Voltar</button>
+                            <button class="btn btn-primary" onclick="window.sivipApp.nextTrainingStep(3)">Avançar para Módulo 3 ➔</button>
+                        </div>
+                    </div>
+
+                    <div class="training-lesson" id="lesson3">
+                        <div class="lesson-header">
+                            <span class="lesson-tag">MÓDULO 3</span>
+                            <h3>FINALIZAÇÃO DO CICLO E ENTREGA AO PRÓXIMO SETOR COM TIMESTAMP</h3>
+                        </div>
+                        <div class="lesson-body">
+                            <p>Ao terminar sua operação de caldeiraria:</p>
+                            <ol class="numbered-list">
+                                <li>Clique no botão <strong>"Concluir e Entregar ao Próximo Setor"</strong> no seu tablet.</li>
+                                <li>O sistema salvará o <em>timestamp</em> exato (hora, minuto e segundo) de término.</li>
+                                <li>A peça é automaticamente disponibilizada na fila de espera do tablet do próximo posto.</li>
+                                <li>O supervisor visualizará no monitor central a transição completa de produção.</li>
+                            </ol>
+                        </div>
+                        <div class="lesson-footer">
+                            <button class="btn btn-secondary" onclick="window.sivipApp.nextTrainingStep(2)">⬅ Voltar</button>
+                            <button class="btn btn-primary" onclick="window.sivipApp.nextTrainingStep(4)">Realizar Teste de Certificação ➔</button>
+                        </div>
+                    </div>
+
+                    <div class="training-lesson" id="lesson4">
+                        <div class="lesson-header">
+                            <span class="lesson-tag">AVALIAÇÃO</span>
+                            <h3>TESTE PRÁTICO DE CERTIFICAÇÃO INDUSTRIAL</h3>
+                        </div>
+                        <div class="lesson-body">
+                            <p>Responda às questões abaixo para emitir seu Certificado de Habilitação do SIVIP:</p>
+                            <form id="quizForm" class="quiz-form">
+                                <div class="quiz-question">
+                                    <p><strong>1. Quando o operador pode iniciar o trabalho em uma peça na caldeiraria?</strong></p>
+                                    <label><input type="radio" name="q1" value="a"> Apenas quando o supervisor autorizar por telefone.</label>
+                                    <label><input type="radio" name="q1" value="b" required> Somente após preencher o registro com matrícula, lote e serial no tablet da IHM.</label>
+                                    <label><input type="radio" name="q1" value="c"> A qualquer momento, preenchendo o formulário de papel no final do dia.</label>
+                                </div>
+                                <div class="quiz-question">
+                                    <p><strong>2. Qual é a principal função das 3 câmeras inteligentes no projeto?</strong></p>
+                                    <label><input type="radio" name="q2" value="a" required> Captar movimentos e especificações geométricas (milímetros, centímetros e diâmetros) em tempo real.</label>
+                                    <label><input type="radio" name="q2" value="b"> Apenas gravar vídeos de segurança patrimonial da portaria.</label>
+                                    <label><input type="radio" name="q2" value="c"> Monitorar o consumo de energia elétrica das lâmpadas.</label>
+                                </div>
+                                <div class="quiz-question">
+                                    <p><strong>3. Quem possui permissão para alterar os parâmetros e tolerâncias do processo?</strong></p>
+                                    <label><input type="radio" name="q3" value="a"> Qualquer operador que estiver no turno.</label>
+                                    <label><input type="radio" name="q3" value="b" required> Somente a gestão e engenharia da fábrica com senha de segurança.</label>
+                                    <label><input type="radio" name="q3" value="c"> Os fornecedores externos de matéria-prima.</label>
+                                </div>
+                                <button type="submit" class="btn btn-primary">🎓 Submeter Respostas & Emitir Certificado</button>
+                            </form>
+                            <div id="quizResultBox" class="quiz-result-box" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ======================================================== -->
+        <!-- MÓDULO 6: HISTÓRICO, AUDITORIA & RASTREABILIDADE TOTAL -->
+        <!-- ======================================================== -->
+        <section id="module-audit" class="content-module">
+            <div class="module-title-bar">
+                <div class="title-with-actions">
+                    <h2>HISTÓRICO DE PRODUÇÃO & RASTREABILIDADE DAS PEÇAS</h2>
+                    <span class="module-hint">"O sistema de controle deverá obter informações como o horário de início de processo e o horário final entregue para o próximo setor."</span>
+                </div>
+                <div class="audit-actions">
+                    <button class="btn btn-secondary btn-sm" id="btnExportCSV">📥 Exportar Relatório CSV</button>
+                    <button class="btn btn-primary btn-sm" id="btnPrintReport">🖨️ Imprimir Laudo de Rastreabilidade</button>
+                </div>
+            </div>
+
+            <!-- Tabela de Rastreabilidade Completa -->
+            <div class="audit-table-wrapper">
+                <table class="industrial-table">
+                    <thead>
+                        <tr>
+                            <th>ID / Serial da Peça</th>
+                            <th>Modelo da Peça</th>
+                            <th>Lote</th>
+                            <th>Setor</th>
+                            <th>Operador Responsável</th>
+                            <th>Horário Início</th>
+                            <th>Horário Término</th>
+                            <th>Tempo de Ciclo</th>
+                            <th>Leitura Câmera (Ø/mm)</th>
+                            <th>Status de Qualidade</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditTableBody">
+                        <!-- Preenchido dinamicamente via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal para Cadastrar Novo Operador -->
+    <div class="modal-overlay" id="modalNovoOperador" style="display:none;">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Cadastrar Novo Operador no Sistema (TSEA)</h3>
+                <button class="btn-close-modal" id="btnCloseModalOp">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="formCadastrarNovoOperador">
+                    <div class="form-group">
+                        <label>Matrícula (Ex: OP-5011)</label>
+                        <input type="text" id="newOpMatricula" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="newOpNome" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cargo / Especialidade</label>
+                        <input type="text" id="newOpCargo" placeholder="Ex: Caldeireiro / Operador de Solda" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Setores Habilitados</label>
+                        <select id="newOpSetor">
+                            <option value="Todos os Setores (1, 2 e 3)">Todos os Setores (1, 2 e 3)</option>
+                            <option value="Setor 1 - Corte">Setor 1 - Corte</option>
+                            <option value="Setor 2 - Conformação">Setor 2 - Conformação</option>
+                            <option value="Setor 3 - Qualidade">Setor 3 - Qualidade</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Salvar Colaborador</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Certificado de Treinamento -->
+    <div class="modal-overlay" id="modalCertificado" style="display:none;">
+        <div class="modal-box cert-modal-box">
+            <div class="modal-header">
+                <h3>CERTIFICADO OFICIAL DE HABILITAÇÃO SIVIP</h3>
+                <button class="btn-close-modal" id="btnCloseModalCert">✕</button>
+            </div>
+            <div class="modal-body cert-content" id="certPrintArea">
+                <div class="cert-border">
+                    <div class="cert-header">
+                        <h2>TSEA ENERGIA & INDÚSTRIA 4.0</h2>
+                        <p>PROJETO DE TCC: SISTEMA INTEGRADO DE VIDEOMONITORAMENTO E RASTREABILIDADE</p>
+                    </div>
+                    <div class="cert-body">
+                        <p class="cert-text">Certificamos que o colaborador(a)</p>
+                        <h1 class="cert-name" id="certStudentName">Carlos Eduardo Silva</h1>
+                        <p class="cert-text">Concluiu com 100% de aproveitamento o treinamento de operação do sistema <strong>SIVIP</strong>, estando devidamente habilitado(a) a operar nos postos de caldeiraria pesada com tablets de IHM, acompanhamento pelas 3 câmeras inteligentes e controle metrológico geométrico automatizado.</p>
+                        <div class="cert-signatures">
+                            <div class="sig-col">
+                                <span class="sig-line">____________________________________</span>
+                                <span class="sig-title">Prof. Anderson Batista (Instrutor)</span>
+                            </div>
+                            <div class="sig-col">
+                                <span class="sig-line">____________________________________</span>
+                                <span class="sig-title">Gestão de Processos TSEA</span>
+                            </div>
+                        </div>
+                        <div class="cert-meta">
+                            <span>Equipe TCC: Thalita, Priscila, Jacira, Jhonata, Juliano</span>
+                            <span>Emissão: <strong id="certDate">--/--/----</strong></span>
+                            <span>Autenticação: <strong id="certHash">SIVIP-TSEA-9842</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Certificado</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Principal da Aplicação -->
+    <script src="app.js"></script>
+</body>
+</html>
